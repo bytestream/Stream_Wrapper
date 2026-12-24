@@ -48,4 +48,26 @@ class Horde_Stream_Wrapper_CombineTest extends \PHPUnit\Framework\TestCase
 
         fclose($stream);
     }
+
+    public function testReadAtEof()
+    {
+        $stream = Horde_Stream_Wrapper_Combine::getStream(array('ABCDE'));
+
+        $this->assertSame('ABCDE', fread($stream, 1024));
+        $this->assertSame('', fread($stream, 1024));
+
+        fclose($stream);
+    }
+
+    public function testCopyToFile()
+    {
+        $file = tempnam(sys_get_temp_dir(), 'horde');
+        $stream = Horde_Stream_Wrapper_Combine::getStream(array('ABCDE', 'fghij'));
+
+        $this->assertSame(10, file_put_contents($file, $stream));
+        $this->assertSame('ABCDEfghij', file_get_contents($file));
+
+        fclose($stream);
+        unlink($file);
+    }
 }
